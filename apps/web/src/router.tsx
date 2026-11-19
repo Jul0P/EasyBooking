@@ -1,3 +1,4 @@
+import { bookingDate, bookingDateSchema } from "@easybooking/shared";
 import { useMutation } from "@tanstack/react-query";
 import {
   createRootRoute,
@@ -11,6 +12,8 @@ import {
 import { currentUser, logOut } from "./features/auth/api";
 import { LoginPage } from "./features/auth/login-page";
 import { RegistrationPage } from "./features/auth/registration-page";
+import { AvailabilityPage } from "./features/rooms/availability-page";
+import { RoomsPage } from "./features/rooms/rooms-page";
 
 const rootRoute = createRootRoute({
   component: () => (
@@ -103,15 +106,62 @@ function AuthenticatedLayout() {
 const roomsRoute = createRoute({
   getParentRoute: () => authenticatedRoute,
   path: "/chambres",
-  component: () => <h1 className="text-3xl font-semibold">Chambres</h1>,
+  validateSearch: (search): { date?: string } => {
+    const { data: date } = bookingDateSchema.safeParse(search.date);
+    return date ? { date } : {};
+  },
 });
+
+const roomsIndexRoute = createRoute({
+  getParentRoute: () => roomsRoute,
+  path: "/",
+  component: RoomsIndexRoute,
+});
+
+function RoomsIndexRoute() {
+  const { date = bookingDate() } = roomsIndexRoute.useSearch();
+  const navigate = roomsIndexRoute.useNavigate();
+
+  return (
+    <RoomsPage
+      date={date}
+      onDateChange={(date) => {
+        void navigate({ search: { date }, replace: true });
+      }}
+    />
+  );
+}
+
+const availabilityRoute = createRoute({
+  getParentRoute: () => roomsRoute,
+  path: "$roomId/reserver",
+  component: RoomAvailabilityRoute,
+});
+
+function RoomAvailabilityRoute() {
+  const { roomId } = availabilityRoute.useParams();
+  const { date = bookingDate() } = availabilityRoute.useSearch();
+  const navigate = availabilityRoute.useNavigate();
+
+  return (
+    <AvailabilityPage
+      roomId={roomId}
+      date={date}
+      onDateChange={(date) => {
+        void navigate({ search: { date }, replace: true });
+      }}
+    />
+  );
+}
 
 export const router = createRouter({
   routeTree: rootRoute.addChildren([
     indexRoute,
     registrationRoute,
     loginRoute,
-    authenticatedRoute.addChildren([roomsRoute]),
+    authenticatedRoute.addChildren([
+      roomsRoute.addChildren([roomsIndexRoute, availabilityRoute]),
+    ]),
   ]),
 });
 

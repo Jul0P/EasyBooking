@@ -3,6 +3,7 @@ import express, { type ErrorRequestHandler } from "express";
 import session from "express-session";
 import type { Pool } from "pg";
 import { createAuthRouter } from "./auth/routes";
+import { createRoomsRouter } from "./rooms/routes";
 
 const PostgresStore = connectPgSimple(session);
 const readMethods = new Set(["GET", "HEAD", "OPTIONS"]);
@@ -56,6 +57,7 @@ export function createApp(pool: Pool, options: AppOptions) {
     }),
   );
   app.use("/api/auth", createAuthRouter(pool, name, cookie));
+  app.use("/api/rooms", createRoomsRouter(pool));
 
   const handleError: ErrorRequestHandler = (
     error,
