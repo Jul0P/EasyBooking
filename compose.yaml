@@ -1,0 +1,25 @@
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: easybooking
+      POSTGRES_PASSWORD: easybooking
+      POSTGRES_DB: easybooking_dev
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./database:/database:ro
+      - ./database/init.sql:/docker-entrypoint-initdb.d/01-easybooking.sql:ro
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -h 127.0.0.1 -U easybooking -d easybooking_test",
+        ]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  postgres-data:
