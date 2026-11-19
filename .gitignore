@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+.npm-cache/
+.pnpm-store/
+test-results/
+tests/e2e/screenshots/
+tests/e2e/videos/

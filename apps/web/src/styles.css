@@ -1,0 +1,7 @@
+@import "tailwindcss";
+
+body {
+  min-width: 20rem;
+  background-color: var(--color-slate-50);
+  color: var(--color-slate-900);
+}
