@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "module": "Node16",
+    "isolatedModules": true,
+    "types": ["node", "jest"],
+    "noEmit": true
+  },
+  "include": [
+    "tests/unit/**/*.ts",
+    "tests/integration/**/*.ts",
+    "tests/security/**/*.ts"
+  ]
+}

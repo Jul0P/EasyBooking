@@ -7,8 +7,9 @@
   },
   "scripts": {
     "build": "pnpm -r build",
-    "check": "biome ci . && pnpm build",
-    "dev": "pnpm --filter @easybooking/shared build && pnpm --parallel --filter @easybooking/api --filter @easybooking/web dev"
+    "check": "biome ci . && pnpm build && tsc --noEmit -p tsconfig.jest.json",
+    "dev": "pnpm --filter @easybooking/shared build && pnpm --parallel --filter @easybooking/api --filter @easybooking/web dev",
+    "test": "pnpm --filter @easybooking/shared build && node --env-file-if-exists=.env node_modules/jest/bin/jest.js"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.3.5",
