@@ -21,5 +21,18 @@ services:
       timeout: 3s
       retries: 15
 
+  performance:
+    profiles: [performance]
+    build:
+      context: .
+      dockerfile: tests/performance/Dockerfile
+    environment:
+      DATABASE_TEST_URL: postgresql://easybooking:easybooking@postgres:5432/easybooking_test
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./test-results/performance:/app/test-results/performance
+
 volumes:
   postgres-data:
