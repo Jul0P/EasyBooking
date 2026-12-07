@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "module": "Node16",
+    "lib": ["ES2022", "DOM"],
+    "types": ["cypress", "node"],
+    "noEmit": true
+  },
+  "include": ["cypress.config.ts", "tests/e2e/**/*.ts"]
+}
