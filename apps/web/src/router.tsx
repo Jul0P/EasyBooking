@@ -1,5 +1,5 @@
 import { bookingDate, bookingDateSchema } from "@easybooking/shared";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   createRootRoute,
   createRoute,
@@ -12,6 +12,7 @@ import {
 import { currentUser, logOut } from "./features/auth/api";
 import { LoginPage } from "./features/auth/login-page";
 import { RegistrationPage } from "./features/auth/registration-page";
+import { ReservationsPage } from "./features/reservations/reservations-page";
 import { AvailabilityPage } from "./features/rooms/availability-page";
 import { RoomsPage } from "./features/rooms/rooms-page";
 
@@ -63,10 +64,12 @@ const navigationLink =
 function AuthenticatedLayout() {
   const { user } = authenticatedRoute.useRouteContext();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const logout = useMutation({
     mutationFn: logOut,
     onSuccess: async () => {
       await navigate({ to: "/connexion", replace: true });
+      queryClient.removeQueries({ queryKey: ["reservations"] });
     },
   });
 
@@ -79,6 +82,9 @@ function AuthenticatedLayout() {
         >
           <Link to="/chambres" className={navigationLink}>
             Chambres
+          </Link>
+          <Link to="/reservations" className={navigationLink}>
+            Mes réservations
           </Link>
         </nav>
         <p className="text-sm text-slate-600">
@@ -109,6 +115,15 @@ const roomsRoute = createRoute({
   validateSearch: (search): { date?: string } => {
     const { data: date } = bookingDateSchema.safeParse(search.date);
     return date ? { date } : {};
+  },
+});
+
+const reservationsRoute = createRoute({
+  getParentRoute: () => authenticatedRoute,
+  path: "/reservations",
+  component: () => {
+    const { user } = authenticatedRoute.useRouteContext();
+    return <ReservationsPage key={user.id} userId={user.id} />;
   },
 });
 
@@ -161,6 +176,7 @@ export const router = createRouter({
     loginRoute,
     authenticatedRoute.addChildren([
       roomsRoute.addChildren([roomsIndexRoute, availabilityRoute]),
+      reservationsRoute,
     ]),
   ]),
 });
