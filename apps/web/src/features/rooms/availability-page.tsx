@@ -102,7 +102,12 @@ function RoomSchedule({
         </div>
         <BookingDateInput
           date={date}
-          onChange={onDateChange}
+          onChange={(nextDate) => {
+            if (nextDate === date) return;
+            setSelectedStart(undefined);
+            reservation.reset();
+            onDateChange(nextDate);
+          }}
           disabled={reservation.isPending}
         />
       </div>
@@ -217,7 +222,7 @@ export function AvailabilityPage({
       )}
       {room.data && (
         <RoomSchedule
-          key={`${roomId}:${date}`}
+          key={roomId}
           room={room.data}
           date={date}
           slots={day.data?.slots}

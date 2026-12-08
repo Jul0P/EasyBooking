@@ -49,7 +49,7 @@ it("E2E-05 bloque le créneau occupé et permet de choisir le suivant", () => {
         .click()
         .should("have.attr", "aria-pressed", "true");
 
-      cy.get("#booking-date").type(nextDate);
+      cy.get("#booking-date").should("be.enabled").type(nextDate);
       cy.contains("button", /^10:00–11:00/)
         .should("be.enabled")
         .and("contain.text", "Libre");
@@ -67,8 +67,23 @@ it("E2E-06 récapitule la date et l’heure choisies, puis confirme la réservat
     (room) => {
       occupiedRoomId = room.id;
       cy.visit(`/chambres?date=${startDate}`);
+      cy.intercept(
+        "GET",
+        `/api/rooms/${room.id}/availability?date=${startDate}`,
+      ).as("initialAvailability");
+      cy.intercept("GET", `/api/rooms/${room.id}/availability?date=${date}`).as(
+        "chosenAvailability",
+      );
       cy.contains("li", room.name).contains("a", "Voir les créneaux").click();
-      cy.get("#booking-date").type(date);
+      cy.wait("@initialAvailability")
+        .its("response.statusCode")
+        .should("eq", 200);
+      cy.get("#booking-date").should("have.value", startDate);
+      cy.get("#booking-date").should("be.enabled").type(date);
+      cy.wait("@chosenAvailability")
+        .its("response.statusCode")
+        .should("eq", 200);
+      cy.get("#booking-date").should("have.value", date);
       cy.contains("button", /^11:00–12:00/).click();
 
       cy.get('section[aria-labelledby="reservation-summary"]').within(() => {
