@@ -1,0 +1,13 @@
+.git
+.env*
+.npm-cache
+.pnpm-store
+**/node_modules
+**/dist
+coverage
+docs/evidence
+docs/*.pdf
+docs/*.xlsx
+test-results
+tests/e2e/screenshots
+tests/e2e/videos

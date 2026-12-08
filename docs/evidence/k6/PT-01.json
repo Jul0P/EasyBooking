@@ -1,0 +1,204 @@
+{
+  "metrics": {
+    "data_received": {
+      "type": "counter",
+      "contains": "data",
+      "values": {
+        "count": 48240,
+        "rate": 162846.28461526235
+      }
+    },
+    "iteration_duration": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "med": 9.4612265,
+        "p(95)": 13.551706299999989,
+        "p(99)": 15.88518296,
+        "max": 16.130574,
+        "avg": 9.8364128
+      }
+    },
+    "iterations": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 30,
+        "rate": 101.27256505924275
+      },
+      "thresholds": {
+        "count==30": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_connecting": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "avg": 0.014756133333333334,
+        "med": 0,
+        "p(95)": 0,
+        "p(99)": 0.3143056400000004,
+        "max": 0.442684
+      }
+    },
+    "http_req_failed": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 30
+      },
+      "thresholds": {
+        "rate<=0.01": {
+          "ok": true
+        }
+      }
+    },
+    "http_req_blocked": {
+      "values": {
+        "avg": 0.03314930000000001,
+        "med": 0.0073115,
+        "p(95)": 0.020197949999999954,
+        "p(99)": 0.5502167600000006,
+        "max": 0.763702
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "checks": {
+      "type": "rate",
+      "contains": "default",
+      "values": {
+        "rate": 1,
+        "passes": 30,
+        "fails": 0
+      },
+      "thresholds": {
+        "rate==1": {
+          "ok": true
+        }
+      }
+    },
+    "http_reqs": {
+      "type": "counter",
+      "contains": "default",
+      "values": {
+        "count": 30,
+        "rate": 101.27256505924275
+      }
+    },
+    "http_req_duration{expected_response:true}": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "max": 15.576426,
+        "avg": 9.235283533333334,
+        "med": 8.828434999999999,
+        "p(95)": 12.478691749999992,
+        "p(99)": 15.05018098
+      }
+    },
+    "data_sent": {
+      "type": "counter",
+      "contains": "data",
+      "values": {
+        "rate": 20963.42096726325,
+        "count": 6210
+      }
+    },
+    "http_req_receiving": {
+      "contains": "time",
+      "values": {
+        "avg": 3.5332279000000004,
+        "med": 3.380908,
+        "p(95)": 4.548281949999996,
+        "p(99)": 6.729707870000002,
+        "max": 7.390704
+      },
+      "type": "trend"
+    },
+    "http_req_tls_handshaking": {
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "max": 0,
+        "avg": 0,
+        "med": 0,
+        "p(95)": 0,
+        "p(99)": 0
+      }
+    },
+    "http_req_sending": {
+      "contains": "time",
+      "values": {
+        "med": 0.025922,
+        "p(95)": 0.1354039499999999,
+        "p(99)": 0.2630429400000001,
+        "max": 0.309882,
+        "avg": 0.05593829999999999
+      },
+      "type": "trend"
+    },
+    "http_req_waiting": {
+      "values": {
+        "max": 9.697478,
+        "avg": 5.646117333333334,
+        "med": 5.456223,
+        "p(95)": 7.452361149999996,
+        "p(99)": 9.232572330000002
+      },
+      "type": "trend",
+      "contains": "time"
+    },
+    "http_req_duration": {
+      "thresholds": {
+        "p(95)<=500": {
+          "ok": true
+        }
+      },
+      "type": "trend",
+      "contains": "time",
+      "values": {
+        "med": 8.828434999999999,
+        "p(95)": 12.478691749999992,
+        "p(99)": 15.05018098,
+        "max": 15.576426,
+        "avg": 9.235283533333334
+      }
+    }
+  },
+  "root_group": {
+    "id": "d41d8cd98f00b204e9800998ecf8427e",
+    "groups": [],
+    "checks": [
+      {
+        "passes": 30,
+        "fails": 0,
+        "name": "Lecture avec réponse attendue",
+        "path": "::Lecture avec réponse attendue",
+        "id": "f1cdda7d595645904339c6d522e28ab6"
+      }
+    ],
+    "name": "",
+    "path": ""
+  },
+  "options": {
+    "summaryTrendStats": [
+      "avg",
+      "med",
+      "p(95)",
+      "p(99)",
+      "max"
+    ],
+    "summaryTimeUnit": "",
+    "noColor": false
+  },
+  "state": {
+    "isStdOutTTY": false,
+    "isStdErrTTY": false,
+    "testRunDurationMs": 296.230277
+  }
+}

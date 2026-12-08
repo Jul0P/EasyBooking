@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites name="EasyBooking Cypress" tests="11" failures="0">
+  <testsuite name="Root Suite" timestamp="2026-12-08T08:53:56" tests="3" file="tests\e2e\login.cy.ts" time="8.045" failures="0">
+    <testcase name="E2E-02 ouvre la page protégée et conserve la session après rechargement" time="4.126" classname="E2E-02 ouvre la page protégée et conserve la session après rechargement">
+    </testcase>
+    <testcase name="E2E-03 affiche une erreur pour un mot de passe incorrect" time="1.819" classname="E2E-03 affiche une erreur pour un mot de passe incorrect">
+    </testcase>
+    <testcase name="E2E-10 ferme la session et redirige une visite ultérieure de la page protégée" time="1.991" classname="E2E-10 ferme la session et redirige une visite ultérieure de la page protégée">
+    </testcase>
+  </testsuite>
+  <testsuite name="Root Suite" timestamp="2026-12-08T08:54:06" tests="1" file="tests\e2e\registration.cy.ts" time="2.179" failures="0">
+    <testcase name="E2E-01 crée un compte depuis l’interface et affiche la confirmation" time="2.154" classname="E2E-01 crée un compte depuis l’interface et affiche la confirmation">
+    </testcase>
+  </testsuite>
+  <testsuite name="Root Suite" timestamp="2026-12-08T08:54:21" tests="3" file="tests\e2e\rooms.cy.ts" time="3.906" failures="0">
+    <testcase name="E2E-04 affiche les cartes avec leur nom, leur capacité et leur disponibilité" time="0.998" classname="E2E-04 affiche les cartes avec leur nom, leur capacité et leur disponibilité">
+    </testcase>
+    <testcase name="E2E-05 bloque le créneau occupé et permet de choisir le suivant" time="1.154" classname="E2E-05 bloque le créneau occupé et permet de choisir le suivant">
+    </testcase>
+    <testcase name="E2E-06 récapitule la date et l’heure choisies, puis confirme la réservation" time="1.534" classname="E2E-06 récapitule la date et l’heure choisies, puis confirme la réservation">
+    </testcase>
+  </testsuite>
+  <testsuite name="Root Suite" timestamp="2026-12-08T08:54:27" tests="1" file="tests\e2e\security.cy.ts" time="1.060" failures="0">
+    <testcase name="ST-05 affiche le balisage d’un nom d’utilisateur comme du texte" time="1.010" classname="ST-05 affiche le balisage d’un nom d’utilisateur comme du texte">
+    </testcase>
+  </testsuite>
+  <testsuite name="Root Suite" timestamp="2026-12-08T08:54:14" tests="3" file="tests\e2e\reservations.cy.ts" time="3.172" failures="0">
+    <testcase name="E2E-07 affiche la réservation confirmée dans Mes réservations" time="1.764" classname="E2E-07 affiche la réservation confirmée dans Mes réservations">
+    </testcase>
+    <testcase name="E2E-08 affiche les réservations passées et à venir avec leurs détails" time="0.653" classname="E2E-08 affiche les réservations passées et à venir avec leurs détails">
+    </testcase>
+    <testcase name="E2E-09 affiche un historique vide pour un nouveau compte" time="0.519" classname="E2E-09 affiche un historique vide pour un nouveau compte">
+    </testcase>
+  </testsuite>
+</testsuites>

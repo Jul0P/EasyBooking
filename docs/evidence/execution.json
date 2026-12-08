@@ -1,0 +1,9 @@
+{
+  "revision": "da77c3f90e2e4586edc48e4f6f7afbbf833db36c",
+  "campaignStartedAt": "2026-12-08T08:54:43.130Z",
+  "jestCases": 29,
+  "cypressCases": 11,
+  "performanceCases": 10,
+  "passed": 50,
+  "anomalies": []
+}

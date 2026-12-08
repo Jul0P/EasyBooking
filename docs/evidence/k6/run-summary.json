@@ -1,0 +1,156 @@
+{
+  "startedAt": "2026-12-08T08:54:43.130Z",
+  "node": "v24.23.0",
+  "os": "linux 6.6.87.2-microsoft-standard-WSL2",
+  "cpu": "AMD Ryzen AI 9 HX 370 w/ Radeon 890M",
+  "logicalCpus": 24,
+  "memoryMiB": 15544,
+  "postgres": "18.7 (Debian 18.7-1.pgdg13+5)",
+  "k6": "k6 v2.4.0 (commit/dd9395906d, go1.27.3, linux/amd64)",
+  "fixture": {
+    "rooms": 10,
+    "users": 50,
+    "historyCount": 600
+  },
+  "results": [
+    {
+      "id": "PT-01",
+      "passed": true,
+      "exitCode": 0,
+      "signal": null,
+      "requests": 30,
+      "p95Ms": 12.478691749999992,
+      "p99Ms": 15.05018098,
+      "failureRate": 0,
+      "durationMs": 296.230277,
+      "phases": {},
+      "report": "PT-01.json"
+    },
+    {
+      "id": "PT-02",
+      "passed": true,
+      "exitCode": 0,
+      "signal": null,
+      "requests": 30,
+      "p95Ms": 29.11654889999999,
+      "p99Ms": 41.96868477000002,
+      "failureRate": 0,
+      "durationMs": 813.414847,
+      "phases": {},
+      "report": "PT-02.json"
+    },
+    {
+      "id": "PT-03",
+      "passed": true,
+      "exitCode": 0,
+      "signal": null,
+      "requests": 30,
+      "p95Ms": 11.568813749999993,
+      "p99Ms": 16.899339350000005,
+      "failureRate": 0,
+      "durationMs": 253.009709,
+      "phases": {},
+      "report": "PT-03.json"
+    },
+    {
+      "id": "PT-04",
+      "passed": true,
+      "exitCode": 0,
+      "signal": null,
+      "requests": 30,
+      "p95Ms": 10.857967799999999,
+      "p99Ms": 15.387333260000005,
+      "failureRate": 0,
+      "durationMs": 301.679708,
+      "phases": {},
+      "report": "PT-04.json"
+    },
+    {
+      "id": "PT-05",
+      "passed": true,
+      "exitCode": 0,
+      "signal": null,
+      "requests": 30,
+      "p95Ms": 15.070817449999998,
+      "p99Ms": 18.420287020000004,
+      "failureRate": 0,
+      "durationMs": 469.544143,
+      "phases": {},
+      "report": "PT-05.json"
+    },
+    {
+      "id": "PT-06",
+      "passed": true,
+      "exitCode": 0,
+      "signal": null,
+      "requests": 870,
+      "p95Ms": 23.937140649999986,
+      "p99Ms": 41.89552106999926,
+      "failureRate": 0,
+      "durationMs": 29052.826741,
+      "phases": {},
+      "report": "PT-06.json"
+    },
+    {
+      "id": "PT-07",
+      "passed": true,
+      "exitCode": 0,
+      "signal": null,
+      "requests": 4254,
+      "p95Ms": 68.49554024999999,
+      "p99Ms": 146.07811555000006,
+      "failureRate": 0,
+      "durationMs": 29884.481352,
+      "phases": {},
+      "report": "PT-07.json"
+    },
+    {
+      "id": "PT-08",
+      "passed": true,
+      "exitCode": 0,
+      "signal": null,
+      "requests": 2,
+      "p95Ms": 16.4558792,
+      "p99Ms": 16.517431039999998,
+      "failureRate": 0,
+      "durationMs": 18.701906,
+      "phases": {},
+      "savedReservations": 1,
+      "report": "PT-08.json"
+    },
+    {
+      "id": "PT-09",
+      "passed": true,
+      "exitCode": 0,
+      "signal": null,
+      "requests": 2070,
+      "p95Ms": 28.186240799999997,
+      "p99Ms": 37.431795179999995,
+      "failureRate": 0,
+      "durationMs": 24708.30729,
+      "phases": {
+        "http_req_duration{phase:retour}": 16.2440754,
+        "http_req_duration{phase:pic}": 27.274552,
+        "http_req_duration{phase:initial}": 42.543340499999935
+      },
+      "report": "PT-09.json"
+    },
+    {
+      "id": "PT-10",
+      "passed": true,
+      "exitCode": 0,
+      "signal": null,
+      "requests": 8652,
+      "p95Ms": 22.99891979999999,
+      "p99Ms": 36.23059449999995,
+      "failureRate": 0,
+      "durationMs": 288107.566629,
+      "phases": {
+        "http_req_duration{phase:fin}": 18.05642489999999,
+        "http_req_duration{phase:stabilise}": 23.04707085,
+        "http_req_duration{phase:initial}": 24.92104234999995
+      },
+      "report": "PT-10.json"
+    }
+  ]
+}

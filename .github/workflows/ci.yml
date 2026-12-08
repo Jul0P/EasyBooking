@@ -1,0 +1,65 @@
+name: EasyBooking
+
+"on":
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      performance:
+        description: Exécuter également les dix scénarios k6
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: ${{ (github.event_name == 'pull_request' && github.base_ref == 'main') && 'tests-main' || 'tests' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_TEST_URL: postgresql://easybooking:easybooking@127.0.0.1:55432/easybooking_test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Préparer l’environnement de test
+        run: |
+          mkdir -p test-results
+          printf 'SESSION_SECRET=%s\n' "$(node -p "require('node:crypto').randomBytes(32).toString('hex')")" >> "$GITHUB_ENV"
+          docker compose up -d --wait postgres
+      - run: pnpm check
+      - name: Jest
+        run: pnpm exec jest --runInBand --coverage --coverageReporters=json-summary --coverageReporters=lcovonly --json --outputFile=test-results/jest.json
+      - name: Cypress
+        run: |
+          pnpm --parallel --filter @easybooking/api --filter @easybooking/web dev:test > test-results/test-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            status=$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:5174/api/auth/me || true)
+            if [ "$status" = 401 ]; then break; fi
+            sleep 1
+          done
+          test "$status" = 401
+          pnpm test:e2e --reporter junit --reporter-options 'mochaFile=test-results/cypress-[hash].xml'
+      - name: k6
+        if: ${{ (github.event_name == 'pull_request' && github.base_ref == 'main') || (github.event_name == 'workflow_dispatch' && inputs.performance) }}
+        run: pnpm test:performance
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: preuves-easybooking
+          path: |
+            test-results/jest.json
+            test-results/cypress-*.xml
+            test-results/test-server.log
+            test-results/performance/**/PT-*.json
+            test-results/performance/**/run-summary.json
+            coverage/coverage-summary.json
+            coverage/lcov.info
