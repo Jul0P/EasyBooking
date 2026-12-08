@@ -1,13 +1,16 @@
+import { resolve } from "node:path";
 import connectPgSimple from "connect-pg-simple";
 import express, { type ErrorRequestHandler } from "express";
 import session from "express-session";
 import type { Pool } from "pg";
+import swaggerUi from "swagger-ui-express";
 import { createAuthRouter } from "./auth/routes";
 import { createReservationsRouter } from "./reservations/routes";
 import { createRoomsRouter } from "./rooms/routes";
 
 const PostgresStore = connectPgSimple(session);
 const readMethods = new Set(["GET", "HEAD", "OPTIONS"]);
+const openApiPath = resolve(__dirname, "../../../docs/openapi.yaml");
 
 type AppOptions = {
   origin: string;
@@ -28,6 +31,18 @@ export function createApp(pool: Pool, options: AppOptions) {
 
   app.disable("x-powered-by");
   if (cookie.secure) app.set("trust proxy", "loopback");
+
+  app.get("/api/openapi.yaml", (_request, response) => {
+    response.type("application/yaml").sendFile(openApiPath);
+  });
+  app.use(
+    "/api/docs",
+    swaggerUi.serve,
+    swaggerUi.setup(undefined, {
+      customSiteTitle: "EasyBooking API",
+      swaggerOptions: { url: "/api/openapi.yaml", validatorUrl: null },
+    }),
+  );
 
   app.use("/api", (request, response, next) => {
     if (!readMethods.has(request.method) && request.get("Origin") !== origin) {

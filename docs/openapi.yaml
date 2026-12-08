@@ -1,0 +1,397 @@
+openapi: 3.1.0
+info:
+  title: EasyBooking API
+  version: 0.1.0
+paths:
+  /api/auth/register:
+    post:
+      operationId: registerUser
+      summary: Créer un compte
+      parameters:
+        - $ref: "#/components/parameters/AppOrigin"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, email, password]
+              properties:
+                username:
+                  type: string
+                  minLength: 1
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 15
+                  maxLength: 128
+      responses:
+        "201":
+          description: Données publiques du compte créé
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PublicUser" }
+        "400":
+          description: Les données d’inscription sont invalides
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "409":
+          description: L’adresse e-mail est déjà utilisée
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "403":
+          $ref: "#/components/responses/InvalidOrigin"
+        "500":
+          description: Erreur lors de la création du compte
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+  /api/auth/login:
+    post:
+      operationId: login
+      summary: Ouvrir une session
+      parameters:
+        - $ref: "#/components/parameters/AppOrigin"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 1, maxLength: 128 }
+      responses:
+        "200":
+          description: Session établie, données publiques du compte
+          headers:
+            Set-Cookie:
+              description: Cookie de session HttpOnly et SameSite=Lax, Secure en HTTPS.
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PublicUser" }
+        "400":
+          description: Données de connexion invalides
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "401":
+          description: Identifiants incorrects
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "403":
+          $ref: "#/components/responses/InvalidOrigin"
+        "429":
+          description: Nombre de tentatives autorisées dépassé
+          headers:
+            Retry-After:
+              description: Délai en secondes avant la prochaine tentative.
+              schema: { type: integer }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /api/auth/me:
+    get:
+      operationId: currentUser
+      summary: Récupérer les données publiques du compte connecté
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: Compte connecté
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PublicUser" }
+        "401":
+          description: Session absente ou invalide
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /api/auth/logout:
+    post:
+      operationId: logout
+      summary: Fermer la session et effacer le cookie
+      parameters:
+        - $ref: "#/components/parameters/AppOrigin"
+      security:
+        - sessionCookie: []
+        - {}
+      responses:
+        "204":
+          description: Session fermée ou déjà absente
+          headers:
+            Set-Cookie:
+              description: Instruction d’effacement du cookie de session.
+              schema: { type: string }
+        "403":
+          $ref: "#/components/responses/InvalidOrigin"
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /api/rooms:
+    get:
+      operationId: listRooms
+      summary: Lister les chambres actives et le nombre de créneaux libres par chambre
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/BookingDate"
+      responses:
+        "200":
+          description: Chambres et disponibilités pour la date demandée
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [date, rooms]
+                properties:
+                  date: { type: string, format: date }
+                  rooms:
+                    type: array
+                    items: { $ref: "#/components/schemas/RoomSummary" }
+        "400":
+          $ref: "#/components/responses/InvalidRoomQuery"
+        "401":
+          $ref: "#/components/responses/SessionRequired"
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /api/rooms/{roomId}:
+    get:
+      operationId: getRoom
+      summary: Consulter une chambre active
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/RoomId"
+      responses:
+        "200":
+          description: Nom et capacité de la chambre
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Room" }
+        "400":
+          $ref: "#/components/responses/InvalidRoomQuery"
+        "401":
+          $ref: "#/components/responses/SessionRequired"
+        "404":
+          $ref: "#/components/responses/RoomNotFound"
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /api/rooms/{roomId}/availability:
+    get:
+      operationId: getRoomAvailability
+      summary: Consulter les créneaux d’une chambre pour une date
+      description: Créneaux d’une heure de 08 h à 18 h en heure de Paris. Les instants sont renvoyés en UTC.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/RoomId"
+        - $ref: "#/components/parameters/BookingDate"
+      responses:
+        "200":
+          description: Créneaux triés par heure de début
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [date, slots]
+                properties:
+                  date: { type: string, format: date }
+                  slots:
+                    type: array
+                    items: { $ref: "#/components/schemas/RoomSlot" }
+        "400":
+          $ref: "#/components/responses/InvalidRoomQuery"
+        "401":
+          $ref: "#/components/responses/SessionRequired"
+        "404":
+          $ref: "#/components/responses/RoomNotFound"
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /api/reservations:
+    post:
+      operationId: createReservation
+      summary: Confirmer la réservation d’un créneau pour le compte connecté
+      description: Utiliser le startTime UTC renvoyé par les disponibilités de la chambre. Le compte est déterminé par la session.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/AppOrigin"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReservationRequest" }
+      responses:
+        "201":
+          description: Réservation confirmée et créneau retiré des disponibilités
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Reservation" }
+        "400":
+          description: Données invalides, créneau passé ou départ hors des horaires de réservation
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "401":
+          $ref: "#/components/responses/SessionRequired"
+        "403":
+          $ref: "#/components/responses/InvalidOrigin"
+        "404":
+          $ref: "#/components/responses/RoomNotFound"
+        "409":
+          description: Une réservation existe déjà pour ce créneau de la chambre
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "500":
+          $ref: "#/components/responses/ServerError"
+  /api/reservations/me:
+    get:
+      operationId: listMyReservations
+      summary: Consulter les réservations du compte connecté
+      description: Les créneaux dont l’heure de début est atteinte figurent dans les réservations passées.
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: Réservations futures de la plus proche à la plus lointaine et réservations passées de la plus récente à la plus ancienne
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReservationHistory" }
+        "401":
+          $ref: "#/components/responses/SessionRequired"
+        "500":
+          $ref: "#/components/responses/ServerError"
+
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: easybooking.sid
+  parameters:
+    RoomId:
+      name: roomId
+      in: path
+      required: true
+      schema: { type: integer, format: int32, minimum: 1 }
+    BookingDate:
+      name: date
+      in: query
+      description: Date au format AAAA-MM-JJ. La date du jour en heure de Paris est utilisée par défaut.
+      schema: { type: string, format: date }
+    AppOrigin:
+      name: Origin
+      in: header
+      required: true
+      description: Origine autorisée du frontend. Le navigateur envoie cet en-tête.
+      schema: { type: string, example: "http://127.0.0.1:5173" }
+  responses:
+    InvalidRoomQuery:
+      description: Date ou identifiant de chambre invalide
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    SessionRequired:
+      description: Session absente ou invalide
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    RoomNotFound:
+      description: Chambre inactive ou introuvable
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    InvalidOrigin:
+      description: Origine absente ou différente de celle du frontend
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    ServerError:
+      description: Erreur interne lors du traitement
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+  schemas:
+    ReservationHistory:
+      type: object
+      required: [upcoming, past]
+      properties:
+        upcoming:
+          type: array
+          items: { $ref: "#/components/schemas/AccountReservation" }
+        past:
+          type: array
+          items: { $ref: "#/components/schemas/AccountReservation" }
+    AccountReservation:
+      allOf:
+        - $ref: "#/components/schemas/Reservation"
+        - type: object
+          required: [roomName, endTime]
+          properties:
+            roomName: { type: string }
+            endTime: { type: string, format: date-time }
+    ReservationRequest:
+      type: object
+      required: [roomId, startTime]
+      properties:
+        roomId: { type: integer, format: int32, minimum: 1 }
+        startTime:
+          type: string
+          format: date-time
+          description: Date et heure en UTC, avec trois chiffres de millisecondes et le suffixe Z.
+          example: "2026-12-09T10:00:00.000Z"
+    Reservation:
+      allOf:
+        - $ref: "#/components/schemas/ReservationRequest"
+        - type: object
+          required: [id]
+          properties:
+            id: { type: integer }
+    Room:
+      type: object
+      required: [id, name, capacity]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        capacity: { type: integer, minimum: 1 }
+    RoomSummary:
+      allOf:
+        - $ref: "#/components/schemas/Room"
+        - type: object
+          required: [availableSlots]
+          properties:
+            availableSlots: { type: integer, minimum: 0, maximum: 10 }
+    RoomSlot:
+      type: object
+      required: [startTime, endTime, status]
+      properties:
+        startTime: { type: string, format: date-time }
+        endTime: { type: string, format: date-time }
+        status:
+          type: string
+          enum: [available, reserved, past]
+          description: Un créneau dont l’heure de début est atteinte a le statut past.
+    PublicUser:
+      type: object
+      required: [id, username, email]
+      properties:
+        id: { type: integer }
+        username: { type: string }
+        email: { type: string, format: email }
+    Error:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string }
